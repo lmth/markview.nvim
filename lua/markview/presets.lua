@@ -1329,4 +1329,182 @@ presets.no_nerd_fonts = {
 	}
 };
 
+-- A preset that mimics how the GitHub Copilot CLI renders markdown in the
+-- terminal: colored block headings, clean unicode bullets, subtle code bg,
+-- and colored links — all derived from the active colorscheme palette.
+presets.copilot_cli = {
+	markdown = {
+		headings = {
+			enable = true,
+			shift_width = 0,
+
+			-- H1: bold full-width label, strong palette color
+			heading_1 = {
+				style = "label",
+				sign = "󰌕 ", sign_hl = "MarkviewHeading1Sign",
+				padding_left  = " ",
+				padding_right = " ",
+				icon = "󰼏  ",
+				hl   = "MarkviewHeading1",
+			},
+			heading_2 = {
+				style = "label",
+				sign = "󰌖 ", sign_hl = "MarkviewHeading2Sign",
+				padding_left  = " ",
+				padding_right = " ",
+				icon = "󰎨  ",
+				hl   = "MarkviewHeading2",
+			},
+			heading_3 = {
+				style = "icon",
+				icon = "󰼑  ",
+				hl   = "MarkviewHeading3",
+			},
+			heading_4 = {
+				style = "icon",
+				icon = "󰎲  ",
+				hl   = "MarkviewHeading4",
+			},
+			heading_5 = {
+				style = "icon",
+				icon = "󰼓  ",
+				hl   = "MarkviewHeading5",
+			},
+			heading_6 = {
+				style = "icon",
+				icon = "󰎴  ",
+				hl   = "MarkviewHeading6",
+			},
+
+			setext_1 = {
+				style = "label",
+				sign = "󰌕 ", sign_hl = "MarkviewHeading1Sign",
+				padding_left  = " ",
+				padding_right = " ",
+				icon = "󰼏  ",
+				hl   = "MarkviewHeading1",
+			},
+			setext_2 = {
+				style = "label",
+				sign = "󰌖 ", sign_hl = "MarkviewHeading2Sign",
+				padding_left  = " ",
+				padding_right = " ",
+				icon = "󰎨  ",
+				hl   = "MarkviewHeading2",
+			},
+		},
+
+		horizontal_rules = {
+			enable = true,
+			default = {
+				text = "─",
+				hl   = "MarkviewPalette0Fg",
+			},
+		},
+
+		list_items = {
+			enable = true,
+			wrap = true,
+
+			marker_minus = {
+				add_padding = true,
+				conceal_on_checkboxes = true,
+				text = "●",
+				hl   = "MarkviewListItemMinus",
+			},
+			marker_plus = {
+				add_padding = true,
+				conceal_on_checkboxes = true,
+				text = "○",
+				hl   = "MarkviewListItemPlus",
+			},
+			marker_star = {
+				add_padding = true,
+				conceal_on_checkboxes = true,
+				text = "■",
+				hl   = "MarkviewListItemStar",
+			},
+			marker_dot = {
+				add_padding = true,
+				conceal_on_checkboxes = true,
+				text = function (_, item)
+					return string.format("%d.", item.n);
+				end,
+				hl = "@markup.list.markdown",
+			},
+			marker_parenthesis = {
+				add_padding = true,
+				conceal_on_checkboxes = true,
+				text = function (_, item)
+					return string.format("%d)", item.n);
+				end,
+				hl = "@markup.list.markdown",
+			},
+		},
+
+		code_blocks = {
+			enable = true,
+			style  = "block",
+			hl     = "MarkviewCode",
+			info_hl = "MarkviewCodeInfo",
+			min_width = 40,
+			pad_amount = 2,
+			pad_char = " ",
+			language_direction = "right",
+		},
+
+		block_quotes = {
+			default = {
+				line_hl = "MarkviewPalette5",
+			},
+			["NOTE"] = {
+				line_hl = "MarkviewPalette5",
+			},
+			["TIP"] = {
+				line_hl = "MarkviewPalette4",
+			},
+			["IMPORTANT"] = {
+				line_hl = "MarkviewPalette3",
+			},
+			["WARNING"] = {
+				line_hl = "MarkviewPalette2",
+			},
+			["CAUTION"] = {
+				line_hl = "MarkviewPalette1",
+			},
+		},
+	},
+
+	markdown_inline = {
+		hyperlinks = {
+			default = {
+				icon = "󰌹 ",
+				hl   = "MarkviewHyperlink",
+			},
+		},
+
+		images = {
+			default = {
+				icon = "󰥶 ",
+				hl   = "MarkviewImage",
+			},
+		},
+
+		inline_codes = {
+			enable       = true,
+			padding_left  = " ",
+			padding_right = " ",
+			hl            = "MarkviewInlineCode",
+		},
+
+		bold = {
+			hl = "MarkviewPalette6Fg",
+		},
+
+		italic = {
+			hl = "@markup.italic.markdown_inline",
+		},
+	},
+};
+
 return presets;

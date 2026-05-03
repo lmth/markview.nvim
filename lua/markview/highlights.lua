@@ -558,6 +558,67 @@ highlights.groups = {
 		};
 	end,
 
+	-- Editable code block highlights
+
+	["EditableBorder"] = function ()
+		local fg = highlights.get_property(
+			"fg",
+			{ "FloatBorder", "Comment" },
+			"#8CAAEE",
+			"#89B4FA"
+		);
+
+		return {
+			fg = highlights.rgb_to_hex(fg)
+		};
+	end,
+
+	["EditableLabel"] = function ()
+		local fg = highlights.get_property(
+			"fg",
+			{ "Function", "Special" },
+			"#8CAAEE",
+			"#89B4FA"
+		);
+
+		return highlights.inherit(
+			"MarkviewCode",
+			{
+				fg = highlights.rgb_to_hex(fg),
+				bold = true
+			}
+		);
+	end,
+
+	["EditableFill"] = function ()
+		local bg = highlights.srgb_to_oklab(highlights.get_property(
+			"bg",
+			{ "Normal" },
+			"#EFF1F5",
+			"#1E1E2E"
+		));
+
+		-- Slightly stronger tint than MarkviewCode to distinguish editable regions
+		local alpha = vim.g.markview_editable_alpha or ( bg.L >= 4 and 0.04 or 0.2 );
+
+		local mix = {
+			L = bg.L * (1 + (bg.L >= 4 and (-1 * alpha) or alpha)),
+			a = bg.a,
+			b = bg.b
+		};
+
+		return {
+			{
+				group_name = "MarkviewEditableFill",
+				value = {
+					bg = highlights.rgb_to_hex(
+						highlights.oklab_to_srgb(mix)
+					)
+				}
+			},
+		};
+	end,
+
 	["Icon0"] = function ()
 		return highlights.icon_hl(0);
 	end,

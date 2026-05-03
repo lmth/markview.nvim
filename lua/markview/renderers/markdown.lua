@@ -337,6 +337,9 @@ markdown.code_block = function (buffer, item)
 		return;
 	end
 
+	-- Detect editable blocks: info_string must contain the word "editable"
+	local editable = item.info_string and item.info_string:match("%f[%a]editable%f[%A]") ~= nil;
+
 	local decorations = filetypes.get(item.language);
 	local label = { string.format(" %s%s ", decorations.icon, decorations.name), config.label_hl or decorations.icon_hl };
 	local win = utils.buf_getwin(buffer);
@@ -705,7 +708,73 @@ markdown.code_block = function (buffer, item)
 		---|fE
 	end
 
-	if not win or config.style == "simple" or item.uses_tab or ( vim.o.wrap == true or vim.wo[win].wrap == true ) then
+	-- Renders an editable textarea-style code block.
+	-- The fence lines are replaced with box borders; content lines
+	-- keep a subtle background but are otherwise left as raw buffer text
+	-- so LSP and normal editing work without restriction.
+	local function render_editable()
+		local border_hl = "MarkviewEditableBorder";
+		local label_hl  = "MarkviewEditableLabel";
+		local fill_hl   = "MarkviewEditableFill";
+
+		local win_width = win and vim.api.nvim_win_get_width(win) or 80;
+		local box_width = math.min(win_width - range.col_start - 1, 80);
+
+		-- Build the language label text (strip "editable" word from display)
+		local lang_display = item.language or "";
+		local lang_icon    = decorations.icon or "";
+		local lang_label   = lang_icon ~= "" and (lang_icon .. lang_display) or lang_display;
+		local label_text   = lang_label ~= "" and (" " .. lang_label .. " ") or "";
+		local label_len    = vim.fn.strdisplaywidth(label_text);
+
+		-- Top border: ┌─ label ──────┐
+		local top_fill_len = math.max(0, box_width - 2 - label_len - 1);
+		local top_border_virt = {
+			{ "┌─", border_hl },
+			{ label_text, label_hl },
+			{ string.rep("─", top_fill_len) .. "┐", border_hl },
+		};
+
+		-- Bottom border: └──────────────┘
+		local bot_border_virt = {
+			{ "└" .. string.rep("─", box_width - 2) .. "┘", border_hl },
+		};
+
+		-- Conceal the opening fence line and replace with top border
+		local fence_start = range.start_delim[2] + #string.match(item.delimiters[1], "^%s*");
+		vim.api.nvim_buf_set_extmark(buffer, markdown.ns, range.row_start, fence_start, {
+			undo_restore = false, invalidate = true,
+			end_col = range.col_start + #item.text[1],
+			conceal = "",
+			virt_text_pos = "inline",
+			virt_text = top_border_virt,
+		});
+
+		-- Background highlight for content lines
+		for l = range.row_start + 1, range.row_end - 2 do
+			vim.api.nvim_buf_set_extmark(buffer, markdown.ns, l, 0, {
+				undo_restore = false, invalidate = true,
+				line_hl_group = utils.set_hl(fill_hl),
+			});
+		end
+
+		-- Conceal the closing fence line and replace with bottom border
+		if item.delimiters[2] then
+			local end_fence_start = range.end_delim[2] + #string.match(item.delimiters[2], "^%s*");
+			local end_fence_end   = range.col_start + #item.text[#item.text];
+			vim.api.nvim_buf_set_extmark(buffer, markdown.ns, range.row_end - 1, end_fence_start, {
+				undo_restore = false, invalidate = true,
+				end_col = end_fence_end,
+				conceal = "",
+				virt_text_pos = "inline",
+				virt_text = bot_border_virt,
+			});
+		end
+	end
+
+	if editable then
+		render_editable();
+	elseif not win or config.style == "simple" or item.uses_tab or ( vim.o.wrap == true or vim.wo[win].wrap == true ) then
 		render_simple();
 	elseif config.style == "block" then
 		render_block()

@@ -143,6 +143,7 @@ markview.commands = setmetatable({}, markview.commands);
 ---@param config markview.config?
 markview.setup = function (config)
 	require("markview.spec").setup(config);
+	require("markview.editable").setup();
 end
 
 return markview;
